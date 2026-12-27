@@ -1,19 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { reviewStages } from "./demoData";
-import { canAccessStage } from "./permissions";
+import { canEditStage } from "./permissions";
+import { reviewStages } from "./stages";
 
-describe("canAccessStage", () => {
-  it("lets an owner open every stage, even with none assigned", () => {
+describe("canEditStage", () => {
+  it("lets an owner edit every stage, even with none assigned", () => {
     for (const stage of reviewStages) {
-      expect(canAccessStage({ role: "owner", assignedStages: [] }, stage.id)).toBe(true);
+      expect(canEditStage({ role: "owner", assigned_stages: [] }, stage.id)).toBe(true);
     }
   });
 
-  it("limits everyone else to their assigned stages", () => {
-    for (const role of ["editor", "reviewer", "viewer"] as const) {
-      const member = { role, assignedStages: ["screening" as const] };
-      expect(canAccessStage(member, "screening")).toBe(true);
-      expect(canAccessStage(member, "report")).toBe(false);
+  it("limits editors and reviewers to their assigned stages", () => {
+    for (const role of ["editor", "reviewer"] as const) {
+      const member = { role, assigned_stages: ["screening" as const] };
+      expect(canEditStage(member, "screening")).toBe(true);
+      expect(canEditStage(member, "report")).toBe(false);
     }
+  });
+
+  it("never lets a viewer edit", () => {
+    expect(canEditStage({ role: "viewer", assigned_stages: ["screening"] }, "screening")).toBe(false);
   });
 });
