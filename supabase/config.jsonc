@@ -1,0 +1,16 @@
+// Settings for a local copy of Supabase (`npx supabase start`). Anything not listed uses the Supabase default.
+// The live project is configured in the Supabase dashboard; see apps/web/README.md.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "igv-reviewer",
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  "auth": {
+    "site_url": "http://127.0.0.1:3000",
+    "additional_redirect_urls": ["http://127.0.0.1:3000/**", "http://localhost:3000/**"],
+    "minimum_password_length": 10,
+    "email": {
+      // Invitations are matched by email address, so an address must be confirmed before it counts.
+      "enable_confirmations": true
+    }
+  }
+}

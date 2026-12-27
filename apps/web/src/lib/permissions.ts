@@ -1,6 +1,12 @@
-import type { MemberSummary, ReviewProcessStage } from "./models";
+import type { Member, ReviewProcessStage } from "./models";
 
-/** Owners can open every stage. Everyone else needs the stage assigned to them. */
-export function canAccessStage(member: Pick<MemberSummary, "role" | "assignedStages">, stage: ReviewProcessStage) {
-  return member.role === "owner" || member.assignedStages.includes(stage);
+// These only decide what the page shows. The database enforces the same rules (supabase/migrations).
+
+/** Owners can edit every stage, viewers none, everyone else the stages assigned to them. */
+export function canEditStage(member: Pick<Member, "role" | "assigned_stages">, stage: ReviewProcessStage) {
+  return member.role === "owner" || (member.role !== "viewer" && member.assigned_stages.includes(stage));
+}
+
+export function canEditDetails(member: Pick<Member, "role">) {
+  return member.role === "owner" || member.role === "editor";
 }

@@ -1,5 +1,3 @@
-export type AIProvider = "openai" | "gemini" | "perplexity" | "deepseek";
-export type AIConnectionMode = "managed_access" | "own_api_key";
 export type MembershipRole = "owner" | "editor" | "reviewer" | "viewer";
 
 export type ReviewProcessStage =
@@ -11,39 +9,36 @@ export type ReviewProcessStage =
   | "synthesis_qa"
   | "report";
 
-export interface UserSummary {
-  id: string;
-  name: string;
-  email: string;
-  title: string;
-}
-
-export interface MemberSummary {
-  id: string;
-  name: string;
-  email?: string;
+export interface Member {
+  user_id: string;
   role: MembershipRole;
-  assignedStages: ReviewProcessStage[];
+  assigned_stages: ReviewProcessStage[];
+  profiles: { full_name: string; email: string };
 }
 
-export interface AIConnection {
+export interface Invitation {
   id: string;
-  provider: AIProvider;
-  mode: AIConnectionMode;
-  label: string;
-  createdAt: string;
+  email: string;
+  role: MembershipRole;
+  assigned_stages: ReviewProcessStage[];
 }
 
-export interface ProjectDetail {
+export interface Project {
   id: string;
   title: string;
-  reviewQuestion: string;
-  stage: ReviewProcessStage;
-  health: "on_track" | "at_risk" | "blocked";
-  progress: number;
-  referencesCount: number;
-  teamName: string;
-  lead: UserSummary;
-  members: MemberSummary[];
-  nextActions: string[];
+  review_question: string;
+  population: string;
+  intervention: string;
+  comparator: string;
+  outcome: string;
+  version: number;
+  project_members: Member[];
+}
+
+/** What a server action tells the form that called it. */
+export interface ActionResult {
+  ok: boolean;
+  message: string;
+  /** The new version number after a save, so the next save is checked against it. */
+  version?: number;
 }

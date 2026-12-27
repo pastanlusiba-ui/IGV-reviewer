@@ -26,3 +26,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  permissions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npx supabase start --workdir ../.. -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,postgres-meta,supavisor
+      - run: npx supabase status --workdir ../.. -o env | tr -d '"' | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' >> "$GITHUB_ENV"
+      - run: npm run test:db
