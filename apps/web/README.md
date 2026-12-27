@@ -11,7 +11,7 @@ This is the web rebuild scaffold for the 2IGV desktop app. The Swift app remains
 
 ## Local Setup
 
-Install a Node package manager first. This machine currently has Node, but no `npm`, `pnpm`, or `yarn` on PATH.
+Install Node 22 or later, which includes `npm`.
 
 ```bash
 cd apps/web
@@ -20,6 +20,8 @@ npm run dev
 ```
 
 Then open `http://localhost:3000`.
+
+Before a pull request, run the same checks as GitHub: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 
 ## AI Key Rule
 
