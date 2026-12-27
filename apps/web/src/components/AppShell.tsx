@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { defaultConnections, demoProject, reviewStages } from "@/lib/demoData";
 import type { AIConnection, AIConnectionMode, AIProvider, MemberSummary, ProjectDetail, ReviewProcessStage } from "@/lib/models";
+import { canAccessStage } from "@/lib/permissions";
 
 const providerLabels: Record<AIProvider, string> = {
   openai: "ChatGPT / OpenAI",
@@ -77,12 +78,8 @@ export function AppShell() {
     [activeMemberId, project.members]
   );
 
-  function canAccess(member: MemberSummary, stage: ReviewProcessStage) {
-    return member.role === "owner" || member.assignedStages.includes(stage);
-  }
-
   function openStage(stage: ReviewProcessStage) {
-    if (!canAccess(activeMember, stage)) {
+    if (!canAccessStage(activeMember, stage)) {
       const stageTitle = reviewStages.find((item) => item.id === stage)?.short ?? stage;
       setStageWarning(`${activeMember.name} is not assigned to ${stageTitle}. Ask the project owner to update stage assignments.`);
       return;
@@ -145,7 +142,6 @@ export function AppShell() {
             activeMemberId={activeMemberId}
             setActiveMemberId={setActiveMemberId}
             stageWarning={stageWarning}
-            canAccess={canAccess}
             openStage={openStage}
             activeStage={activeStage}
             updateMemberStages={updateMemberStages}
@@ -221,13 +217,12 @@ function DashboardScreen(props: {
   activeMemberId: string;
   setActiveMemberId: (id: string) => void;
   stageWarning: string;
-  canAccess: (member: MemberSummary, stage: ReviewProcessStage) => boolean;
   openStage: (stage: ReviewProcessStage) => void;
   activeStage: ReviewProcessStage;
   updateMemberStages: (memberId: string, stage: ReviewProcessStage) => void;
   onSettings: () => void;
 }) {
-  const { project, activeMember, activeMemberId, setActiveMemberId, stageWarning, canAccess, openStage, activeStage, updateMemberStages, onSettings } = props;
+  const { project, activeMember, activeMemberId, setActiveMemberId, stageWarning, openStage, activeStage, updateMemberStages, onSettings } = props;
   const activeWorkspace = stageWorkspaces[activeStage];
 
   return (
@@ -263,8 +258,8 @@ function DashboardScreen(props: {
 
         <div className="stage-grid">
           {reviewStages.map((stage) => {
-            const allowed = canAccess(activeMember, stage.id);
-            const assignedCount = project.members.filter((member) => member.role === "owner" || member.assignedStages.includes(stage.id)).length;
+            const allowed = canAccessStage(activeMember, stage.id);
+            const assignedCount = project.members.filter((member) => canAccessStage(member, stage.id)).length;
             return (
               <button key={stage.id} className={`stage-card ${stage.tone} ${allowed ? "" : "locked"} ${activeStage === stage.id ? "selected-stage" : ""}`} onClick={() => openStage(stage.id)}>
                 <span className="stage-icon">{stage.icon}</span>
@@ -302,7 +297,7 @@ function DashboardScreen(props: {
               </div>
               <div className="chips">
                 {reviewStages.map((stage) => {
-                  const selected = member.role === "owner" || member.assignedStages.includes(stage.id);
+                  const selected = canAccessStage(member, stage.id);
                   return (
                     <button
                       key={stage.id}
